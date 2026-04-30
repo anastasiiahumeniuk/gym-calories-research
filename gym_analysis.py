@@ -23,8 +23,12 @@ print(df.describe().round(2).to_string())
 
 df_num = df.copy()
 df_num['Gender'] = (df_num['Gender'] == 'Male').astype(int)
-workout_map = {wt: i for i, wt in enumerate(sorted(df_num['Workout_Type'].unique()))}
-df_num['Workout_Type'] = df_num['Workout_Type'].map(workout_map)
+# СТАЛО:
+workout_dummies = pd.get_dummies(df_num['Workout_Type'], prefix='Workout_Type', drop_first=False).astype(int)
+# Базова категорія — Yoga (видаляємо її стовпець)
+workout_dummies = workout_dummies.drop(columns=['Workout_Type_Yoga'])
+df_num = df_num.drop(columns=['Workout_Type'])
+df_num = pd.concat([df_num, workout_dummies], axis=1)
 numeric_cols = df_num.select_dtypes(include=[np.number]).columns.tolist()
 df_num = df_num[numeric_cols]
 
