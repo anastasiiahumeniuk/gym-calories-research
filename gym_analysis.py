@@ -3,13 +3,13 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 
-df = pd.read_csv("data/gym_members_exercise_tracking.csv")
+df = pd.read_csv("data/gym_members_exercise_tracking_cleaned.csv")
 
 print("=" * 60)
 print("       GYM MEMBERS EXERCISE DATASET — ОГЛЯД")
 print("=" * 60)
 
-print(f"\nРозмір датасету: {df.shape[0]} рядків × {df.shape[1]} стовпців")
+print(f"\nРозмір датасету: {df.shape[0]} рядків x {df.shape[1]} стовпців")
 
 print("\nНазви колонок:")
 for i, col in enumerate(df.columns, 1):
@@ -22,13 +22,20 @@ print("\nБазова статистика (числові колонки):")
 print(df.describe().round(2).to_string())
 
 df_num = df.copy()
-df_num['Gender'] = (df_num['Gender'] == 'Male').astype(int)
-# СТАЛО:
-workout_dummies = pd.get_dummies(df_num['Workout_Type'], prefix='Workout_Type', drop_first=False).astype(int)
-# Базова категорія — Yoga (видаляємо її стовпець)
-workout_dummies = workout_dummies.drop(columns=['Workout_Type_Yoga'])
-df_num = df_num.drop(columns=['Workout_Type'])
-df_num = pd.concat([df_num, workout_dummies], axis=1)
+if 'Gender' in df_num.columns and not pd.api.types.is_numeric_dtype(df_num['Gender']):
+    df_num['Gender'] = (df_num['Gender'] == 'Male').astype(int)
+
+if 'Workout_Type' in df_num.columns:
+    workout_dummies = pd.get_dummies(
+        df_num['Workout_Type'],
+        prefix='Workout_Type',
+        drop_first=False
+    ).astype(int)
+    if 'Workout_Type_Yoga' in workout_dummies.columns:
+        workout_dummies = workout_dummies.drop(columns=['Workout_Type_Yoga'])
+    df_num = df_num.drop(columns=['Workout_Type'])
+    df_num = pd.concat([df_num, workout_dummies], axis=1)
+
 numeric_cols = df_num.select_dtypes(include=[np.number]).columns.tolist()
 df_num = df_num[numeric_cols]
 
